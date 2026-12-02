@@ -17,15 +17,21 @@
 //   POST /api/recover            { name, code, password } -> { token, me, recovery } forgotten password: the recovery code
 //                                given at sign-up sets a new password, signs out every device and is replaced by a new code
 //   POST /api/recovery           { password }        -> { recovery } a new recovery code (the old one stops working)
+//   GET  /api/push/key           -> { key } the public key browsers subscribe with
+//   POST /api/push/subscribe     { sub, tz, lang }   -> { ok } meal reminders to this device (tied to this sign-in)
+//   POST /api/push/unsubscribe   { endpoint }        -> { ok }
+//   POST /api/push/test          { endpoint }        -> { ok } or 502: a test notification to this device
 //
 // There is no e-mail. The recovery code (16 letters/digits, ~78 bits) is shown once at sign-up for the user to keep;
 // only its scrypt hash is stored. An admin can still reset a password by hand (server/admin.js).
 //
 // The save is the page's own state object (food log, weight, plan, pet …) kept as JSON. The server checks only
-// its size and shape; it never reads the contents. Health data: see privacy.html.
+// its size and shape, and for devices that asked for notifications reads the pet's name, the meal times and whether
+// that meal was logged today. Nothing else in it is read. Health data: see privacy.html.
 'use strict';
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const push = require('./push.js');
 
 const SESSION_DAYS = 365;
 const MAX_SAVE = 1024 * 1024;        // a year of use is ~100 KB; logs are kept for 14 days
@@ -57,6 +63,18 @@ function openDb(dir) {
       rev INTEGER NOT NULL, ts INTEGER NOT NULL, json TEXT NOT NULL, updated INTEGER NOT NULL);`);
   if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'recovery'))
     db.exec("ALTER TABLE users ADD COLUMN recovery TEXT NOT NULL DEFAULT ''");
+  // A subscription belongs to one sign-in: signing out, changing the password, recovery or deleting the account ends it.
+  // sent: the last day each meal's reminder went out, {b,l,d}.
+  db.exec(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS push_subs (
+      endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      session TEXT NOT NULL REFERENCES sessions(token) ON DELETE CASCADE,
+      p256dh TEXT NOT NULL, auth TEXT NOT NULL, tz TEXT NOT NULL, lang TEXT NOT NULL,
+      sent TEXT NOT NULL DEFAULT '{}', fails INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS push_user ON push_subs(user_id);
+    CREATE INDEX IF NOT EXISTS push_session ON push_subs(session);`);
+  if (!db.prepare("SELECT 1 FROM meta WHERE k = 'vapid'").get())
+    db.prepare("INSERT INTO meta (k, v) VALUES ('vapid', ?)").run(JSON.stringify(push.newVapid()));
   return db;
 }
 
@@ -80,7 +98,7 @@ const meOf = r => ({ id: r.id, name: r.name, created: r.created });
 // Errors go out as short codes; the page shows them in Thai or English.
 const E = code => ({ error: code });
 
-function createApp({ dataDir, staticDir }) {
+function createApp({ dataDir, staticDir, sendPush = push.send, pushSubject = 'https://imjang.cpxsim.online' }) {
   const db = openDb(dataDir);
   const q = {
     byId: db.prepare('SELECT * FROM users WHERE id = ?'),
@@ -98,7 +116,18 @@ function createApp({ dataDir, staticDir }) {
     save: db.prepare('SELECT rev, ts, json FROM saves WHERE user_id = ?'),
     putSave: db.prepare(`INSERT INTO saves (user_id, rev, ts, json, updated) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET rev = excluded.rev, ts = excluded.ts, json = excluded.json, updated = excluded.updated`),
+    subs: db.prepare('SELECT p.*, s.json FROM push_subs p JOIN saves s ON s.user_id = p.user_id'),
+    sub: db.prepare('SELECT * FROM push_subs WHERE endpoint = ? AND user_id = ?'),
+    putSub: db.prepare(`INSERT INTO push_subs (endpoint, user_id, session, p256dh, auth, tz, lang, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(endpoint) DO UPDATE SET sent = CASE WHEN user_id = excluded.user_id THEN sent ELSE '{}' END, user_id = excluded.user_id,
+        session = excluded.session, p256dh = excluded.p256dh, auth = excluded.auth, tz = excluded.tz, lang = excluded.lang, fails = 0`),
+    dropSub: db.prepare('DELETE FROM push_subs WHERE endpoint = ? AND user_id = ?'),
+    goneSub: db.prepare('DELETE FROM push_subs WHERE endpoint = ?'),
+    oldSubs: db.prepare('DELETE FROM push_subs WHERE user_id = ? AND endpoint NOT IN (SELECT endpoint FROM push_subs WHERE user_id = ? ORDER BY created DESC, rowid DESC LIMIT 10)'),
+    sentSub: db.prepare('UPDATE push_subs SET sent = ? WHERE endpoint = ?'),
+    failSub: db.prepare('UPDATE push_subs SET fails = ? WHERE endpoint = ?'),
   };
+  const vapid = JSON.parse(db.prepare("SELECT v FROM meta WHERE k = 'vapid'").get().v);
   q.oldSessions.run(Date.now() - SESSION_DAYS * 864e5);
 
   // Per address, 15 minutes: at most 20 wrong passwords / recovery codes (successful sign-ins don't count, so a
@@ -126,7 +155,71 @@ function createApp({ dataDir, staticDir }) {
     return s ? { rev: s.rev, ts: s.ts, data: JSON.parse(s.json) } : { rev: 0, ts: 0, data: null };
   };
 
+  // ---- meal reminders ----
+  const MEALS = { th: { b: 'มื้อเช้า', l: 'มื้อกลางวัน', d: 'มื้อเย็น' }, en: { b: 'breakfast', l: 'lunch', d: 'dinner' } };
+  const WINDOW = 10;                 // minutes after the set time a reminder may still go out (a restart, a slow minute)
+  let closing = false, ticking = null;
+  function reminderText(lang, pet, slot) {
+    const m = MEALS[lang][slot];
+    return lang === 'en' ? { title: `${pet || 'Imjang'}: time for ${m}`, body: 'Tap to log your meal.' }
+      : { title: `${pet || 'อิ่มจัง'} หิวแล้ว ถึงเวลา${m}`, body: 'แตะเพื่อบันทึกมื้ออาหาร' };
+  }
+  async function deliver(sub, payload, ttl) {
+    const code = await sendPush(vapid, pushSubject, sub, payload, ttl);
+    if (closing) return code;
+    if (code === 404 || code === 410) q.goneSub.run(sub.endpoint);          // the browser dropped it
+    else if (code >= 200 && code < 300) q.failSub.run(0, sub.endpoint);
+    else {
+      console.error('push', new URL(sub.endpoint).hostname, code);
+      if (sub.fails >= 30) q.goneSub.run(sub.endpoint); else q.failSub.run(sub.fails + 1, sub.endpoint);
+    }
+    return code;
+  }
+  async function runTick(now) {
+    const jobs = [];
+    for (const sub of q.subs.all()) {
+      const { day, min } = push.localTime(sub.tz, now);
+      let data; try { data = JSON.parse(sub.json); } catch (e) { continue; }
+      const times = data.remind || {}, sent = JSON.parse(sub.sent), logged = Array.isArray(data.logs[day]) ? data.logs[day] : [];
+      for (const slot of ['b', 'l', 'd']) {
+        const t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(times[slot] || ''); if (!t) continue;
+        const late = min - (+t[1] * 60 + +t[2]);
+        if (late < 0 || late >= WINDOW || sent[slot] === day) continue;
+        sent[slot] = day; q.sentSub.run(JSON.stringify(sent), sub.endpoint);  // noted first, so it can never go out twice
+        if (logged.some(x => x && x.m === slot)) continue;
+        const pet = String(data.pet && data.pet.name || '').slice(0, 20);
+        jobs.push([sub, Object.assign(reminderText(sub.lang, pet, slot), { slot })]);
+      }
+    }
+    for (let i = 0; i < jobs.length && !closing; i += 20) await Promise.all(jobs.slice(i, i + 20).map(([s, p]) => deliver(s, p, 1800)));
+  }
+  // one round at a time
+  const pushTick = (now = Date.now()) => ticking || (ticking = runTick(now).catch(e => console.error('push tick', e)).finally(() => { ticking = null; }));
+  const timer = setInterval(pushTick, 30e3); timer.unref();
+  const tests = new Map();
+
   const routes = {
+    'GET /api/push/key': () => [200, { key: push.publicKey(vapid) }],
+    'POST /api/push/subscribe': (req, b) => {
+      const r = auth(req); if (!r) return [401, E('auth')];
+      const s = push.cleanSub(b.sub); if (!s) return [400, E('bad')];
+      q.putSub.run(s.endpoint, r.id, sha(bearer(req)), s.p256dh, s.auth, push.cleanTz(b.tz), b.lang === 'en' ? 'en' : 'th', Date.now());
+      q.oldSubs.run(r.id, r.id);
+      return [200, { ok: true }];
+    },
+    'POST /api/push/unsubscribe': (req, b) => {
+      const r = auth(req); if (!r) return [401, E('auth')];
+      q.dropSub.run(String(b.endpoint || ''), r.id);
+      return [200, { ok: true }];
+    },
+    'POST /api/push/test': async (req, b) => {
+      const r = auth(req); if (!r) return [401, E('auth')];
+      const t = recent(tests, r.id); if (t.length >= 5) return [429, E('tooMany')];
+      const sub = q.sub.get(String(b.endpoint || ''), r.id); if (!sub) return [404, E('notFound')];
+      t.push(Date.now());
+      const code = await deliver(sub, sub.lang === 'en' ? { title: 'Imjang', body: 'Notifications work on this device.' } : { title: 'อิ่มจัง', body: 'เครื่องนี้รับการแจ้งเตือนได้แล้ว' }, 60);
+      return code >= 200 && code < 300 ? [200, { ok: true }] : [502, E('push')];
+    },
     'GET /health': () => { db.prepare('SELECT 1').get(); return [200, 'ok']; },
     'GET /api/ping': () => [200, { ok: true, v: API_V }],
     'POST /api/register': (req, b, ip) => {
@@ -238,16 +331,17 @@ function createApp({ dataDir, staticDir }) {
     let raw = '';
     req.setEncoding('utf8');
     req.on('data', c => { raw += c; if (raw.length > MAX_SAVE + 64 * 1024) { send(413, E('big')); req.destroy(); } });
-    req.on('end', () => {
+    req.on('end', async () => {
       if (res.headersSent) return;
       let b = {};
       if (raw) { try { b = JSON.parse(raw); } catch (e) { return send(400, E('bad')); } }
       if (!b || typeof b !== 'object' || Array.isArray(b)) return send(400, E('bad'));
-      try { const [code, body] = fn(req, b, ip); send(code, body); }
+      try { const [code, body] = await fn(req, b, ip); send(code, body); }
       catch (e) { console.error(key, e); send(500, E('server')); }
     });
   });
-  server.on('close', () => db.close());
+  server.pushTick = pushTick;
+  server.on('close', () => { closing = true; clearInterval(timer); Promise.resolve(ticking).then(() => db.close()); });
   return server;
 }
 

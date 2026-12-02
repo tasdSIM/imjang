@@ -349,7 +349,7 @@ const T={th:{
   hint:'นับเฉพาะแคลอรี่ที่เผาเพิ่มจากตอนนั่งเฉยๆ แล้วบวกเข้าเป้าการกินของวันนี้ ถ้าตอนตั้งแผนเลือกว่าออกกำลังกายเป็นประจำไว้แล้ว ส่วนนั้นอยู่ในเป้าแล้ว ไม่ต้องบันทึกซ้ำ',
   acts:{walk:'เดิน',brisk:'เดินเร็ว',run:'วิ่ง',cycle:'ปั่นจักรยาน',swim:'ว่ายน้ำ',yoga:'โยคะ/ยืดเหยียด',weights:'เวทเทรนนิ่ง',dance:'เต้น/แอโรบิก',badminton:'แบดมินตัน',football:'ฟุตบอล',hiit:'HIIT',chores:'ทำงานบ้าน'}},
  stT:'ไฟต่อเนื่อง',stBody:'บันทึกอาหารอย่างน้อย 1 มื้อทุกวัน ไฟจะติดต่อกัน ถ้าขาดวันไหนไฟจะเริ่มนับใหม่',stNow:'ติดต่อกัน {n} วัน',stNext:'อีก {d} วันถึง {m} วัน รับ {c} เหรียญ',stGot:'ไฟติดต่อกัน {m} วัน! รับ {c} เหรียญ',stRisk:'วันนี้ยังไม่ได้บันทึก ไฟ {n} วันจะดับนะ',stMiles:'รางวัล',
- rmT:'การเตือน',rmIn:'เตือนในแอปเมื่อถึงเวลามื้อ',rmSlot:{b:'มื้อเช้า',l:'มื้อกลางวัน',d:'มื้อเย็น'},rmCal:'เพิ่มการเตือนในปฏิทินมือถือ',rmCalHint:'แอปเว็บแจ้งเตือนตอนปิดแอปอยู่ไม่ได้ จึงให้ปฏิทินของมือถือเตือนแทน ได้ไฟล์มาแล้วเปิดแล้วกด "เพิ่ม" ตามเวลาด้านบน',rmDue:'ยังไม่ได้บันทึก{s}เลยนะ',rmGo:'บันทึกเลย',calTitle:'ให้อาหาร {n} ({s})',calBody:'เปิดอิ่มจังแล้วบันทึกมื้อนี้',bkBad:'ไฟล์นี้ไม่ใช่ไฟล์สำรองของอิ่มจัง',
+ pnT:'แจ้งเตือนบนเครื่องนี้ แม้ปิดแอปอยู่',pnHint:'ส่งตามเวลาด้านบน ถ้ามื้อนั้นยังไม่ได้บันทึก',pnIos:'บน iPhone/iPad ต้องเพิ่มอิ่มจังไปยังหน้าจอโฮม แล้วเปิดจากไอคอนก่อน จึงจะเปิดการแจ้งเตือนได้',pnDeny:'การแจ้งเตือนถูกปิดไว้ในเครื่องนี้ เปิดได้ในการตั้งค่าของเบราว์เซอร์หรือแอป แล้วลองใหม่',pnErr:'เปิดการแจ้งเตือนไม่ได้ ลองใหม่อีกครั้ง',pnTest:'ทดสอบการแจ้งเตือน',pnSent:'ส่งแล้ว รอสักครู่',pnFail:'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง',rmT:'การเตือน',rmIn:'เตือนในแอปเมื่อถึงเวลามื้อ',rmSlot:{b:'มื้อเช้า',l:'มื้อกลางวัน',d:'มื้อเย็น'},rmCal:'เพิ่มการเตือนในปฏิทินมือถือ',rmCalHint:'แอปเว็บแจ้งเตือนตอนปิดแอปอยู่ไม่ได้ จึงให้ปฏิทินของมือถือเตือนแทน ได้ไฟล์มาแล้วเปิดแล้วกด "เพิ่ม" ตามเวลาด้านบน',rmDue:'ยังไม่ได้บันทึก{s}เลยนะ',rmGo:'บันทึกเลย',calTitle:'ให้อาหาร {n} ({s})',calBody:'เปิดอิ่มจังแล้วบันทึกมื้อนี้',bkBad:'ไฟล์นี้ไม่ใช่ไฟล์สำรองของอิ่มจัง',
  acc:{bell:'กระดิ่ง',bowtie:'โบว์ไท',bow:'โบว์',cape:'ผ้าคลุม',cap:'หมวกแก๊ป',crown:'มงกุฎ',flower:'ดอกไม้',glasses:'แว่นตา',party:'หมวกปาร์ตี้',scarf:'ผ้าพันคอ'},
  wearing:'ใส่อยู่',growl:'ก๊อก~ ก๊อก~',hatchTap:'แตะไข่เพื่อให้ฟัก',hatchT:'{n} ฟักออกมาแล้ว!',hi:'สวัสดี!',
  instT:'ติดตั้งแอป',instBtn:'เพิ่มไปหน้าจอหลัก',instIos:'บน iPhone/iPad: กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"',instDone:'ติดตั้งแล้ว ใช้งานออฟไลน์ได้',photoOff:'ถ่ายรูปด้วย AI ใช้ได้เมื่อเปิดผ่าน Claude',
@@ -437,7 +437,7 @@ en:{
   hint:'Only the calories burned above sitting still are counted, and they are added to today\'s eating target. If you said you exercise regularly when setting the plan, that is already in your target, so don\'t log it twice.',
   acts:{walk:'Walking',brisk:'Brisk walking',run:'Running',cycle:'Cycling',swim:'Swimming',yoga:'Yoga / stretching',weights:'Weight training',dance:'Dance / aerobics',badminton:'Badminton',football:'Football',hiit:'HIIT',chores:'Housework'}},
  stT:'Streak',stBody:'Log at least one meal every day to keep the flame going. Miss a day and it starts again.',stNow:'{n} days in a row',stNext:'{d} more days to {m} days: {c} coins',stGot:'{m}-day streak! +{c} coins',stRisk:'Nothing logged today. Your {n}-day flame will go out!',stMiles:'Rewards',
- rmT:'Reminders',rmIn:'Remind me in the app at meal times',rmSlot:{b:'breakfast',l:'lunch',d:'dinner'},rmCal:'Add reminders to my phone calendar',rmCalHint:'A web app cannot notify you while it is closed, so your phone calendar does it instead. Open the file and tap "Add"; it uses the times above.',rmDue:'You haven\'t logged {s} yet',rmGo:'Log it',calTitle:'Feed {n} ({s})',calBody:'Open Imjang and log this meal',bkBad:'This is not an Imjang backup file',
+ pnT:'Notify this device, even with the app closed',pnHint:'Sent at the times above if that meal isn\'t logged yet',pnIos:'On iPhone/iPad, first add Imjang to your Home Screen and open it from the icon, then you can turn on notifications.',pnDeny:'Notifications are blocked on this device. Allow them in your browser or app settings, then try again.',pnErr:'Couldn\'t turn on notifications. Try again.',pnTest:'Send a test',pnSent:'Sent. Give it a moment.',pnFail:'Couldn\'t send it. Try again.',rmT:'Reminders',rmIn:'Remind me in the app at meal times',rmSlot:{b:'breakfast',l:'lunch',d:'dinner'},rmCal:'Add reminders to my phone calendar',rmCalHint:'A web app cannot notify you while it is closed, so your phone calendar does it instead. Open the file and tap "Add"; it uses the times above.',rmDue:'You haven\'t logged {s} yet',rmGo:'Log it',calTitle:'Feed {n} ({s})',calBody:'Open Imjang and log this meal',bkBad:'This is not an Imjang backup file',
  acc:{bell:'Bell',bowtie:'Bow tie',bow:'Bow',cape:'Cape',cap:'Cap',crown:'Crown',flower:'Flower',glasses:'Glasses',party:'Party hat',scarf:'Scarf'},
  wearing:'Wearing',growl:'grrr~ grrr~',hatchTap:'Tap the egg to hatch it',hatchT:'{n} hatched!',hi:'Hello!',
  instT:'Install app',instBtn:'Add to Home Screen',instIos:'On iPhone/iPad: tap Share, then "Add to Home Screen"',instDone:'Installed. Works offline',photoOff:'AI photo logging works when opened in Claude',
@@ -921,7 +921,7 @@ async function initAcct(){
   if(!SRV)return;
   if(view==='welcome')rWelcome();
   if(gateHere())openGate();
-  if(acOn())acPull(true);
+  if(acOn()){acPull(true);pnRenew()}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')acPull()});
   window.addEventListener('online',()=>acPull(true));
 }
@@ -992,6 +992,7 @@ function sheetForgot(back,then,pre){
 }
 /* just signed in: decide whose data wins */
 async function acSignedIn(reg,back,then){
+  pnRenew();
   const t=L(),a=t.ac;
   let r;try{r=await api('GET','save')}catch(e){r={s:0,j:{}}}
   const done=()=>{GATE=false;closeSheet();if(then)return then();acRedraw();if(view==='home')rHome();sheetSettings()};
@@ -1029,6 +1030,7 @@ function bindAccount(t){
     <button class="btn block" id="y">${a.outYes}</button><button class="btn ghost block" id="n">${t.no}</button>`);
     $('#n').onclick=sheetSettings;
     $('#y').onclick=async()=>{
+      await pnOff();
       try{if(ACCT.tok)await api('POST','logout',{})}catch(e){}
       ACCT=null;keepAcct();acSt='';acAt=0;
       const l=S.lang;S=defState();S.lang=l;S.introSeen=true;save();closeSheet();go('welcome');
@@ -1081,6 +1083,7 @@ function bindAccount(t){
       b.disabled=false;
       if(r.s===401)return acExpired(),sheetSettings();
       if(r.s!==200){$('#ae').textContent=acErr(t,r);return}
+      await pnOff();
       ACCT=null;keepAcct();acSt='';acAt=0;
       const l=S.lang;S=defState();S.lang=l;S.introSeen=true;save();
       openSheet(`<h3 class="fd">${a.del}</h3><p style="margin:0">${a.delDone}</p><button class="btn block" id="n">${t.close}</button>`);
@@ -2075,6 +2078,7 @@ function sheetWard(){
   $('#cl').onclick=()=>{closeSheet();rHome()};
 }
 function sheetSettings(){
+  pnMsg='';
   const t=L();
   openSheet(`<h3 class="fd">${t.sT}</h3>
   <div class="row"><b class="sp">${t.lang}</b>${langSw()}</div>
@@ -2135,10 +2139,82 @@ async function exportBackup(){
 /* ============ REMINDERS ============ */
 function remindCard(t){
   const r=S.remind;
-  return `<div class="card" style="padding:12px;display:grid;gap:8px"><b>⏰ ${t.rmT}</b>
+  return `<div class="card" id="pnbox" style="padding:12px;display:grid;gap:8px"><b>⏰ ${t.rmT}</b>
   <label class="keep" style="padding-top:0"><input type="checkbox" id="rmon" ${r.on?'checked':''}> <span>${t.rmIn}</span></label>
   <div class="rmt">${['b','l','d'].map(s=>`<label><span>${t.rmSlot[s]}</span><input type="time" data-rm="${s}" value="${r[s]}"></label>`).join('')}</div>
-  ${window.claude?'':`<button class="btn ghost sm block" id="rmcal">📅 ${t.rmCal}</button><div class="mute" style="font-size:12px">${t.rmCalHint}</div>`}</div>`;
+  ${pushCard(t)}
+  ${window.claude||(acOn()&&pnCan())?'':`<button class="btn ghost sm block" id="rmcal">📅 ${t.rmCal}</button><div class="mute" style="font-size:12px">${t.rmCalHint}</div>`}</div>`;
+}
+/* ---- notifications (Web Push): only with an account, since the server sends them ----
+   On this device only: localStorage imjang.push=1 means the user turned it on here. The meal times come from the save. */
+const PKEY='imjang.push';
+const pnOn=()=>{try{return localStorage.getItem(PKEY)==='1'}catch(e){return false}};
+const pnSet=v=>{try{v?localStorage.setItem(PKEY,'1'):localStorage.removeItem(PKEY)}catch(e){}};
+const pnCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pnMsg='',pnBusy=false;
+function pushCard(t){
+  if(!acOn())return '';
+  if(!pnCan())return isIos()&&!standalone()?`<div class="mute" style="font-size:13px">🔔 ${t.pnIos}</div>`:'';
+  const on=pnOn()&&Notification.permission==='granted';
+  return `<label class="keep" style="padding-top:0"><input type="checkbox" id="pn" ${on?'checked':''} ${pnBusy?'disabled':''}> <span>🔔 ${t.pnT}<small class="mute" style="display:block">${t.pnHint}</small></span></label>
+  ${on?`<button class="btn ghost sm block" id="pnt">${t.pnTest}</button>`:''}<div class="mute" style="font-size:13px" id="pnm" role="status">${pnMsg}</div>`;
+}
+async function pnSub(){
+  const k=await api('GET','push/key');if(k.s!==200)throw new Error('key');
+  const key=b64d(k.j.key),reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  /* made with another server key (the database was replaced): start over */
+  if(sub&&sub.options&&sub.options.applicationServerKey&&b64e(new Uint8Array(sub.options.applicationServerKey))!==k.j.key){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  const r=await api('POST','push/subscribe',{sub:sub.toJSON(),tz,lang:S.lang});
+  if(r.s===401)acExpired();
+  if(r.s!==200)throw new Error('sub');
+  return sub;
+}
+/* off on this device: the server forgets it first, then the browser */
+async function pnOff(){
+  pnSet(false);
+  try{
+    const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(!sub)return;
+    try{if(acOn())await api('POST','push/unsubscribe',{endpoint:sub.endpoint})}catch(e){}
+    await sub.unsubscribe();
+  }catch(e){}
+}
+/* each start and sign-in: renew it for this sign-in, time zone and language */
+function pnRenew(){if(acOn()&&pnCan()&&pnOn()&&Notification.permission==='granted')pnSub().catch(()=>{})}
+function pnRefresh(){const b=$('#pnbox');if(b){const t=L();b.outerHTML=remindCard(t);bindRemind(t)}}
+function bindPush(t){
+  const c=$('#pn');if(c)c.onchange=async()=>{
+    if(pnBusy)return;
+    const want=c.checked;pnMsg='';pnBusy=true;c.disabled=true;
+    try{
+      if(!want)await pnOff();
+      else{
+        /* asked straight from the tap, which iPhone requires */
+        const p=await Notification.requestPermission();
+        if(p!=='granted')pnMsg=t.pnDeny;
+        else{await pnSub();pnSet(true)}
+      }
+    }catch(e){pnMsg=t.pnErr}
+    pnBusy=false;pnRefresh();
+  };
+  const b=$('#pnt');if(b)b.onclick=async()=>{
+    b.disabled=true;let ok=false,r=null;
+    try{const sub=await pnSub();r=await api('POST','push/test',{endpoint:sub.endpoint});ok=r.s===200}catch(e){}
+    pnMsg=ok?t.pnSent:r&&r.s===429?t.ac.err.tooMany:t.pnFail;pnRefresh();
+  };
+}
+/* a tapped notification opens the add sheet on its meal */
+function openAdd(slot){
+  if(!/^[bld]$/.test(slot)||view!=='home'||!S.onboarded||sheetLocked())return;
+  sheetAdd();mslot=slot;drawAdd();
+}
+function initNotes(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.add)openAdd(e.data.add)});
+  const m=/^#add=([bld])$/.exec(location.hash);
+  if(m){history.replaceState(null,'',location.pathname+location.search);openAdd(m[1])}
 }
 /* A calendar file with one daily event per meal, each with an alert at its start (local, floating time). */
 function icsText(t){
@@ -2157,6 +2233,7 @@ function icsText(t){
 function bindRemind(t){
   const on=$('#rmon');if(!on)return;
   on.onchange=()=>{S.remind.on=on.checked;save()};
+  bindPush(t);
   document.querySelectorAll('[data-rm]').forEach(i=>i.onchange=()=>{if(/^\d\d:\d\d$/.test(i.value)){S.remind[i.dataset.rm]=i.value;save()}});
   const c=$('#rmcal');if(c)c.onclick=()=>saveFile('imjang-reminders.ics','text/calendar',icsText(t));
 }
@@ -2284,7 +2361,7 @@ if(onOldHome()&&(!S.onboarded||S.movedAt))location.replace(NEWHOME);
 else{
   view=onOldHome()?'moved':S.onboarded&&S.plan?'home':S.introSeen?'welcome':'intro';
   render();
-  initSync();initSample();initPWA();initAcct();takeMove();
+  initSync();initSample();initPWA();initAcct();takeMove();initNotes();
 }
 </script>
 </body>

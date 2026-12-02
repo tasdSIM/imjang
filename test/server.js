@@ -2,10 +2,13 @@
 //   node test/server.js        (Node 24+; also run while building the Docker image)
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { createApp } = require('../server/main.js');
+const crypto = require('node:crypto');
+const { createApp } = require('../server/main.js'), push = require('../server/push.js');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imjang-test-'));
-const app = createApp({ dataDir: dir, staticDir: path.join(__dirname, '..') });
+const pushed = []; let pushCode = 201;   // what the server would have sent to the push services
+const app = createApp({ dataDir: dir, staticDir: path.join(__dirname, '..'),
+  sendPush: async (key, subject, sub, payload) => { pushed.push({ endpoint: sub.endpoint, payload, subject }); return pushCode; } });
 
 app.listen(0, async () => {
   const base = 'http://127.0.0.1:' + app.address().port;
@@ -102,6 +105,56 @@ app.listen(0, async () => {
     ok((await call('POST', '/api/login', { name: 'มะลิ cat', password: 'secret9' })).status === 401, 'account gone');
     r = await call('POST', '/api/register', { name: 'มะลิ cat', password: 'secret1', consent: true });
     ok(r.status === 200 && (await call('GET', '/api/save', undefined, r.j.token)).j.rev === 0, 'name free again, old save not inherited');
+
+    // ---- web push ----
+    // the example in RFC 8291, appendix A
+    ok(push.encrypt('When I grow up, I want to be a watermelon',
+      { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' },
+      { salt: Buffer.from('DGv6ra1nlYgDCS1FRnbzlw', 'base64url'), priv: Buffer.from('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw', 'base64url') }).toString('base64url')
+      === 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', 'payload encryption matches RFC 8291');
+    const jwk = push.newVapid(), vh = push.vapidHeader(jwk, 'https://fcm.googleapis.com/fcm/send/x', 'https://imjang.cpxsim.online', Date.now());
+    const [vm0, h64, p64, s64, k64] = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(vh), claims = JSON.parse(Buffer.from(p64, 'base64url'));
+    ok(vm0 && k64 === push.publicKey(jwk) && claims.aud === 'https://fcm.googleapis.com' && claims.exp - Date.now() / 1000 < 86400
+      && crypto.verify('sha256', Buffer.from(h64 + '.' + p64), { key: crypto.createPublicKey({ key: jwk, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(s64, 'base64url')), 'VAPID token signed');
+    const P = (await call('POST', '/api/login', { name: 'มะลิ cat', password: 'secret1' })).j.token;
+    const ec = crypto.createECDH('prime256v1'); ec.generateKeys();
+    const mkSub = (id, host) => ({ endpoint: `https://${host || 'fcm.googleapis.com'}/send/${id}`, keys: { p256dh: ec.getPublicKey('base64url'), auth: crypto.randomBytes(16).toString('base64url') } });
+    const subTo = (sub, tok, tz, lang) => call('POST', '/api/push/subscribe', { sub, tz: tz || 'Asia/Bangkok', lang: lang || 'th' }, tok);
+    ok(Buffer.from((await call('GET', '/api/push/key')).j.key, 'base64url').length === 65, 'public key');
+    ok((await subTo(mkSub('a'))).status === 401, 'subscribing needs a sign-in');
+    for (const h of ['evil.example', 'localhost', '127.0.0.1', 'fcm.googleapis.com.evil.example', 'fcm.googleapis.com:8080', 'x@evil.example', 'evilpush.apple.com'])
+      ok((await subTo(mkSub('a', h), P)).status === 400, 'refused push host: ' + h);
+    ok((await subTo(Object.assign(mkSub('a'), { endpoint: 'http://fcm.googleapis.com/send/a' }), P)).status === 400, 'https only');
+    ok((await subTo(Object.assign(mkSub('a'), { keys: { p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString('base64url'), auth: 'AAAAAAAAAAAAAAAAAAAAAA' } }), P)).status === 400, 'key must be on the curve');
+    ok((await subTo(mkSub('a'), P)).status === 200 && (await subTo(mkSub('apple', 'web.push.apple.com'), P, 'Nowhere/Bad', 'en')).status === 200, 'subscribed');
+    const day = '2026-12-01', at = hm => Date.parse(`${day}T${hm}:00+07:00`);
+    let rev = 0;
+    const put = async logs => { rev = (await call('PUT', '/api/save', { base: rev, data: { pet: { sp: 'cat', name: 'โมจิ' }, logs: { [day]: logs }, remind: { on: false, b: '08:00', l: '12:00', d: '18:30' }, ts: 1 } }, P)).j.rev; };
+    await app.pushTick(at('08:00')); ok(pushed.length === 0, 'nothing without a save');
+    await put([{ n: 'x', k: 1, m: 'b' }]);
+    await app.pushTick(at('07:59')); ok(pushed.length === 0, 'not before the time');
+    await app.pushTick(at('08:00')); ok(pushed.length === 0, 'not for a meal already logged');
+    await app.pushTick(at('12:00')); ok(pushed.length === 2, 'lunch to both devices');
+    ok(pushed[0].payload.slot === 'l' && pushed.some(x => x.payload.title === 'โมจิ หิวแล้ว ถึงเวลามื้อกลางวัน') && pushed.some(x => x.payload.title === 'โมจิ: time for lunch'), 'in each device\'s language');
+    ok(pushed[0].subject === 'https://imjang.cpxsim.online', 'contact is the site, not a person');
+    await app.pushTick(at('12:01')); await app.pushTick(at('12:09')); ok(pushed.length === 2, 'once only');
+    ok((await subTo(mkSub('a'), P)).status === 200, 'app reopened, subscribes again'); await app.pushTick(at('12:05')); ok(pushed.length === 2, 'still once');
+    await app.pushTick(at('18:41')); ok(pushed.length === 2, 'too late after a long outage');
+    await app.pushTick(at('18:39')); ok(pushed.length === 4, 'up to ten minutes late');
+    await app.pushTick(Date.parse('2026-12-02T12:00:00+07:00')); ok(pushed.length === 6, 'again the next day');
+    ok((await subTo(mkSub('tokyo'), P, 'Asia/Tokyo')).status === 200, 'another time zone');
+    await app.pushTick(Date.parse('2026-12-03T10:00:00+07:00')); ok(pushed.length === 7 && pushed[6].endpoint.endsWith('tokyo'), 'at that device\'s own noon');
+    ok((await call('POST', '/api/push/test', { endpoint: mkSub('a').endpoint }, P)).status === 200 && pushed.length === 8, 'test notification');
+    ok((await call('POST', '/api/push/test', { endpoint: mkSub('zzz').endpoint }, P)).status === 404, 'only own devices');
+    await call('POST', '/api/push/unsubscribe', { endpoint: mkSub('tokyo').endpoint }, P);
+    pushCode = 410; ok((await call('POST', '/api/push/test', { endpoint: mkSub('apple', 'web.push.apple.com').endpoint }, P)).status === 502, 'a dead subscription');
+    ok((await call('POST', '/api/push/test', { endpoint: mkSub('apple', 'web.push.apple.com').endpoint }, P)).status === 404, '… is removed');
+    pushCode = 201;
+    for (let i = 0; i < 12; i++) await subTo(mkSub('many' + i), P);
+    pushed.length = 0; await app.pushTick(Date.parse('2026-12-04T12:00:00+07:00')); ok(pushed.length === 10, 'at most ten devices');
+    await call('POST', '/api/logout', {}, P);
+    pushed.length = 0; await app.pushTick(Date.parse('2026-12-05T12:00:00+07:00')); ok(pushed.length === 0, 'signing out ends the notifications');
+    ok((await call('GET', '/server/push.js')).status === 404, 'push source hidden');
 
     // too many wrong tries from one address (earlier wrong ones count too; right ones don't)
     let last, n429 = 0;

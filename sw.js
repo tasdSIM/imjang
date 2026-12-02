@@ -1,6 +1,6 @@
 /* Imjang service worker — offline app shell + cached pet art.
    Bump VERSION whenever index.html or core files change so users get the update. */
-const VERSION = 'imjang-v19';
+const VERSION = 'imjang-v20';
 const CORE = `${VERSION}-core`;
 // Pet images are cached forever by name. Bump this when pictures are replaced
 // under the same names, so installed apps drop the old ones.
@@ -49,6 +49,26 @@ async function networkFirst(req) {
     return (await c.match(req)) || (await c.match('index.html')) || Response.error();
   }
 }
+
+// Meal reminders from the app's own server (server/push.js). Every push must show something.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json() || {}; } catch (err) {}
+  const slot = /^[bld]$/.test(d.slot) ? d.slot : '';
+  e.waitUntil(self.registration.showNotification(d.title || 'อิ่มจัง', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'imjang-' + (slot || 'test'), data: { slot }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const slot = (e.notification.data || {}).slot || '';
+  e.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const c = open.find(x => x.url.startsWith(self.registration.scope));
+    if (c) { if (slot) c.postMessage({ add: slot }); return c.focus(); }
+    return self.clients.openWindow('./' + (slot ? '#add=' + slot : ''));
+  })());
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
