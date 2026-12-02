@@ -132,6 +132,7 @@ canvas#trace{width:100%;height:220px;background:var(--bg);border:2px dashed var(
 .bgth{position:relative;width:100%;aspect-ratio:900/738;border-radius:12px;overflow:hidden;background:var(--veil,var(--surf))}
 .it .bgth .roombg{width:100%;height:100%;margin:0;opacity:1;filter:none}
 /* week strip, meal groups, quick picks, weight */
+.wk7c{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:130px;align-items:end}.wk7b{display:grid;grid-template-rows:1fr auto;height:100%;gap:4px;justify-items:center}.wk7b small{color:var(--mute);font-size:12px;font-weight:700}.wk7col{position:relative;width:70%;height:100%;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:8px}.wk7col .fill{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:var(--butter)}.wk7col .fill.good{background:var(--mint)}.wk7col .fill.over{background:var(--coral)}.wk7col .goal{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed var(--ink);opacity:.55;z-index:1}.wkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.wkrow:last-child{border-bottom:0}.wkrow small{display:block;font-size:12px}.wkrow b{text-align:right}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .wday{background:var(--surf);border:2px solid var(--line);border-radius:14px;padding:6px 0 8px;display:grid;justify-items:center;gap:2px;min-height:64px}
 .wday.today{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--surf))}
@@ -348,7 +349,7 @@ const T={th:{
  mv:{title:'ขยับตัววันนี้',pick:'ทำอะไร',min:'กี่นาที',other:'อื่นๆ',save:'บันทึก',today:'วันนี้',none:'ยังไม่มี',
   hint:'นับเฉพาะแคลอรี่ที่เผาเพิ่มจากตอนนั่งเฉยๆ แล้วบวกเข้าเป้าการกินของวันนี้ ถ้าตอนตั้งแผนเลือกว่าออกกำลังกายเป็นประจำไว้แล้ว ส่วนนั้นอยู่ในเป้าแล้ว ไม่ต้องบันทึกซ้ำ',
   acts:{walk:'เดิน',brisk:'เดินเร็ว',run:'วิ่ง',cycle:'ปั่นจักรยาน',swim:'ว่ายน้ำ',yoga:'โยคะ/ยืดเหยียด',weights:'เวทเทรนนิ่ง',dance:'เต้น/แอโรบิก',badminton:'แบดมินตัน',football:'ฟุตบอล',hiit:'HIIT',chores:'ทำงานบ้าน'}},
- stT:'ไฟต่อเนื่อง',stBody:'บันทึกอาหารอย่างน้อย 1 มื้อทุกวัน ไฟจะติดต่อกัน ถ้าขาดวันไหนไฟจะเริ่มนับใหม่',stNow:'ติดต่อกัน {n} วัน',stNext:'อีก {d} วันถึง {m} วัน รับ {c} เหรียญ',stGot:'ไฟติดต่อกัน {m} วัน! รับ {c} เหรียญ',stRisk:'วันนี้ยังไม่ได้บันทึก ไฟ {n} วันจะดับนะ',stMiles:'รางวัล',
+ wkT:'สรุป 7 วันที่ผ่านมา',wkBtn:'📊 สรุป 7 วัน',wkRange:'{a} – {b}',wkLogged:'บันทึก',wkLoggedV:'{n}/7 วัน',wkNear:'ใกล้เป้า',wkNearV:'{n} วัน',wkNearHint:'กินห่างจากเป้าของวันนั้นไม่เกิน 10%',wkAvg:'กินเฉลี่ยต่อวัน',wkAvgV:'{k} / เป้า {g} kcal',wkAvgHint:'เฉพาะวันที่บันทึก',wkPro:'โปรตีนเฉลี่ย',wkProV:'{p} / {g} ก.',wkWater:'ดื่มน้ำครบ',wkWaterV:'{n} วัน',wkMove:'ขยับตัว',wkMoveV:'{m} นาที · {k} kcal',wkWeight:'น้ำหนัก',wkWeightV:'{a} → {b} {u}',wkNoW:'ยังไม่มีบันทึกน้ำหนักช่วงนี้',wkPrev:'เทียบ 7 วันก่อนหน้า',wkPrevK:'กินเฉลี่ย {d} kcal',wkPrevL:'บันทึก {d} วัน',wkSame:'เท่าเดิม',wkEmpty:'ช่วง 7 วันที่ผ่านมายังไม่มีบันทึกอาหาร เริ่มวันนี้ แล้วสัปดาห์หน้ามาดูสรุปกัน',wkSay:{great:'{n} อยู่ใกล้เป้าเกือบทุกวัน สุดยอดไปเลย!',good:'ใกล้เป้า {d} วันแล้ว อีกนิดเดียว {n} เชียร์อยู่นะ',steady:'บันทึกสม่ำเสมอดีมาก สัปดาห์นี้ลองให้ใกล้เป้าขึ้นอีกนิด',start:'ทุกวันเริ่มใหม่ได้เสมอ สัปดาห์นี้มาบันทึกด้วยกันนะ'},wkLegend:'แท่ง = กินจริง · เส้น = เป้าของวันนั้น',pnWeek:'สรุปรายสัปดาห์ทุกเช้าวันจันทร์ (09:00)',stT:'ไฟต่อเนื่อง',stBody:'บันทึกอาหารอย่างน้อย 1 มื้อทุกวัน ไฟจะติดต่อกัน ถ้าขาดวันไหนไฟจะเริ่มนับใหม่',stNow:'ติดต่อกัน {n} วัน',stNext:'อีก {d} วันถึง {m} วัน รับ {c} เหรียญ',stGot:'ไฟติดต่อกัน {m} วัน! รับ {c} เหรียญ',stRisk:'วันนี้ยังไม่ได้บันทึก ไฟ {n} วันจะดับนะ',stMiles:'รางวัล',
  pnT:'แจ้งเตือนบนเครื่องนี้ แม้ปิดแอปอยู่',pnHint:'ส่งตามเวลาด้านบน ถ้ามื้อนั้นยังไม่ได้บันทึก',pnIos:'บน iPhone/iPad ต้องเพิ่มอิ่มจังไปยังหน้าจอโฮม แล้วเปิดจากไอคอนก่อน จึงจะเปิดการแจ้งเตือนได้',pnDeny:'การแจ้งเตือนถูกปิดไว้ในเครื่องนี้ เปิดได้ในการตั้งค่าของเบราว์เซอร์หรือแอป แล้วลองใหม่',pnErr:'เปิดการแจ้งเตือนไม่ได้ ลองใหม่อีกครั้ง',pnTest:'ทดสอบการแจ้งเตือน',pnSent:'ส่งแล้ว รอสักครู่',pnFail:'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง',rmT:'การเตือน',rmIn:'เตือนในแอปเมื่อถึงเวลามื้อ',rmSlot:{b:'มื้อเช้า',l:'มื้อกลางวัน',d:'มื้อเย็น'},rmCal:'เพิ่มการเตือนในปฏิทินมือถือ',rmCalHint:'แอปเว็บแจ้งเตือนตอนปิดแอปอยู่ไม่ได้ จึงให้ปฏิทินของมือถือเตือนแทน ได้ไฟล์มาแล้วเปิดแล้วกด "เพิ่ม" ตามเวลาด้านบน',rmDue:'ยังไม่ได้บันทึก{s}เลยนะ',rmGo:'บันทึกเลย',calTitle:'ให้อาหาร {n} ({s})',calBody:'เปิดอิ่มจังแล้วบันทึกมื้อนี้',bkBad:'ไฟล์นี้ไม่ใช่ไฟล์สำรองของอิ่มจัง',
  acc:{bell:'กระดิ่ง',bowtie:'โบว์ไท',bow:'โบว์',cape:'ผ้าคลุม',cap:'หมวกแก๊ป',crown:'มงกุฎ',flower:'ดอกไม้',glasses:'แว่นตา',party:'หมวกปาร์ตี้',scarf:'ผ้าพันคอ'},
  wearing:'ใส่อยู่',growl:'ก๊อก~ ก๊อก~',hatchTap:'แตะไข่เพื่อให้ฟัก',hatchT:'{n} ฟักออกมาแล้ว!',hi:'สวัสดี!',
@@ -436,7 +437,7 @@ en:{
  mv:{title:'Activity today',pick:'What did you do?',min:'How many minutes?',other:'Other',save:'Save',today:'Today',none:'Nothing yet',
   hint:'Only the calories burned above sitting still are counted, and they are added to today\'s eating target. If you said you exercise regularly when setting the plan, that is already in your target, so don\'t log it twice.',
   acts:{walk:'Walking',brisk:'Brisk walking',run:'Running',cycle:'Cycling',swim:'Swimming',yoga:'Yoga / stretching',weights:'Weight training',dance:'Dance / aerobics',badminton:'Badminton',football:'Football',hiit:'HIIT',chores:'Housework'}},
- stT:'Streak',stBody:'Log at least one meal every day to keep the flame going. Miss a day and it starts again.',stNow:'{n} days in a row',stNext:'{d} more days to {m} days: {c} coins',stGot:'{m}-day streak! +{c} coins',stRisk:'Nothing logged today. Your {n}-day flame will go out!',stMiles:'Rewards',
+ wkT:'Your last 7 days',wkBtn:'📊 7-day summary',wkRange:'{a} – {b}',wkLogged:'Logged',wkLoggedV:'{n}/7 days',wkNear:'Near your goal',wkNearV:'{n} days',wkNearHint:'Within 10% of that day\'s goal',wkAvg:'Average a day',wkAvgV:'{k} / goal {g} kcal',wkAvgHint:'Logged days only',wkPro:'Average protein',wkProV:'{p} / {g} g',wkWater:'Water goal met',wkWaterV:'{n} days',wkMove:'Activity',wkMoveV:'{m} min · {k} kcal',wkWeight:'Weight',wkWeightV:'{a} → {b} {u}',wkNoW:'No weigh-ins in this period yet',wkPrev:'Compared with the 7 days before',wkPrevK:'Average {d} kcal',wkPrevL:'Logged {d} days',wkSame:'no change',wkEmpty:'Nothing was logged in the last 7 days. Start today and come back next week for your summary.',wkSay:{great:'{n} was near the goal almost every day. Amazing!',good:'Near the goal on {d} days. So close, {n} is cheering for you!',steady:'Great logging streak. This week, let\'s get a little closer to the goal.',start:'Every day is a fresh start. Let\'s log together this week!'},wkLegend:'Bar = eaten · line = that day\'s goal',pnWeek:'Weekly summary every Monday morning (09:00)',stT:'Streak',stBody:'Log at least one meal every day to keep the flame going. Miss a day and it starts again.',stNow:'{n} days in a row',stNext:'{d} more days to {m} days: {c} coins',stGot:'{m}-day streak! +{c} coins',stRisk:'Nothing logged today. Your {n}-day flame will go out!',stMiles:'Rewards',
  pnT:'Notify this device, even with the app closed',pnHint:'Sent at the times above if that meal isn\'t logged yet',pnIos:'On iPhone/iPad, first add Imjang to your Home Screen and open it from the icon, then you can turn on notifications.',pnDeny:'Notifications are blocked on this device. Allow them in your browser or app settings, then try again.',pnErr:'Couldn\'t turn on notifications. Try again.',pnTest:'Send a test',pnSent:'Sent. Give it a moment.',pnFail:'Couldn\'t send it. Try again.',rmT:'Reminders',rmIn:'Remind me in the app at meal times',rmSlot:{b:'breakfast',l:'lunch',d:'dinner'},rmCal:'Add reminders to my phone calendar',rmCalHint:'A web app cannot notify you while it is closed, so your phone calendar does it instead. Open the file and tap "Add"; it uses the times above.',rmDue:'You haven\'t logged {s} yet',rmGo:'Log it',calTitle:'Feed {n} ({s})',calBody:'Open Imjang and log this meal',bkBad:'This is not an Imjang backup file',
  acc:{bell:'Bell',bowtie:'Bow tie',bow:'Bow',cape:'Cape',cap:'Cap',crown:'Crown',flower:'Flower',glasses:'Glasses',party:'Party hat',scarf:'Scarf'},
  wearing:'Wearing',growl:'grrr~ grrr~',hatchTap:'Tap the egg to hatch it',hatchT:'{n} hatched!',hi:'Hello!',
@@ -782,7 +783,7 @@ function pimg(sp,suf,stg,alt){return `<img class="pimg" src="${IMG}${sp}-${stg}$
 function isNight(){const h=new Date().getHours();return h>=23||h<5}
 /* ============ STATE ============ */
 const KEY='imjang.v1';
-function defState(){return{lang:'th',onboarded:false,pet:{sp:'cat',name:''},prof:null,plan:null,logs:{},coins:0,days:0,streak:0,lastDay:'',owned:[],worn:[],bonus:{},bg:'room',bgOwned:['room'],myFoods:[],water:{},moves:{},remind:{on:true,b:'08:00',l:'12:00',d:'18:30'}}}
+function defState(){return{lang:'th',onboarded:false,pet:{sp:'cat',name:''},prof:null,plan:null,logs:{},coins:0,days:0,streak:0,lastDay:'',owned:[],worn:[],bonus:{},bg:'room',bgOwned:['room'],myFoods:[],water:{},moves:{},remind:{on:true,b:'08:00',l:'12:00',d:'18:30',w:true}}}
 let S=defState();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(defState(),JSON.parse(r))}catch(e){}
 let DOC=null,syncSt='off',pushT=null;
@@ -1129,7 +1130,7 @@ function normalize(){
   if(!S.moves||typeof S.moves!=='object'||Array.isArray(S.moves))S.moves={};
   const hm=/^\d\d:\d\d$/,rd=defState().remind;
   S.remind=Object.assign({},rd,S.remind&&typeof S.remind==='object'?S.remind:{});
-  ['b','l','d'].forEach(s=>{if(!hm.test(S.remind[s]))S.remind[s]=rd[s]});S.remind.on=S.remind.on!==false;
+  ['b','l','d'].forEach(s=>{if(!hm.test(S.remind[s]))S.remind[s]=rd[s]});S.remind.on=S.remind.on!==false;S.remind.w=S.remind.w!==false;
   /* weigh-ins: older saves had only the weight from the questions */
   if(!Array.isArray(S.weights))S.weights=[];
   const pr=S.prof;
@@ -1507,7 +1508,7 @@ function rHome(){
   if($('#wt'))$('#wt').onclick=()=>{wtMsg='';sheetWeight()};
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.logs[today()].splice(+b.dataset.d,1);save();rHome()});
   app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>sheetDay(b.dataset.day));
-  $('#stk').onclick=sheetStreak;
+  $('#stk').onclick=sheetStreak;$('#wk7').onclick=sheetWeek;
   const ng=$('#ngo');if(ng)ng.onclick=()=>{sheetAdd();const s=ng.dataset.s;if(s){mslot=s;drawAdd()}};
   app.querySelectorAll('[data-cup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cup,cur=S.water[today()]||0;setWater(cur===i+1?i:i+1)});
   $('#mvadd').onclick=sheetMove;
@@ -1616,6 +1617,46 @@ function mealGroups(list,t,del){
   const gs={};list.forEach((m,i)=>{const s=SLOTS.includes(m.m)?m.m:'o';(gs[s]=gs[s]||[]).push([m,i])});
   return [...SLOTS,'o'].filter(s=>gs[s]).map(s=>`<div class="mg"><div class="mg-h"><b>${t.slots[s]}</b><span class="mute">${gs[s].reduce((a,[m])=>a+m.k,0).toLocaleString()} kcal</span></div>${gs[s].map(([m,i])=>`<div class="meal"><span class="e">${m.e}</span><div class="sp"><div style="font-weight:500">${esc(m.n)}</div><div class="mute">${m.k.toLocaleString()} kcal${m.t?' · '+m.t:''}</div>${m.p||m.f||m.c?macroLine(t,m.p,m.f,m.c):''}</div>${del?`<button class="x" data-${del}="${i}" aria-label="delete">×</button>`:''}</div>`).join('')}</div>`).join('');
 }
+/* ---- the last seven whole days (yesterday back), and the seven before, for comparison ---- */
+function weekStats(end){
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date(end+'T12:00');d.setDate(d.getDate()-i);days.push(dkey(d))}
+  const rows=days.map(k=>{const log=S.logs[k]||[],s=sumLog(log);return{k,n:log.length,kc:s.k,p:s.p,g:goalOf(k),w:S.water[k]||0,mv:movesOf(k)}});
+  const lg=rows.filter(r=>r.n),avg=f=>lg.length?lg.reduce((a,r)=>a+f(r),0)/lg.length:0;
+  const ws=(S.weights||[]).filter(x=>x.d<=end),inW=ws.filter(x=>x.d>=days[0]),before=ws.filter(x=>x.d<days[0]).pop();
+  return{days,rows,logged:lg.length,near:lg.filter(r=>Math.abs(r.kc/r.g-1)<=0.1).length,avgK:Math.round(avg(r=>r.kc)),avgG:Math.round(avg(r=>r.g)),avgP:avg(r=>r.p),
+    water:rows.filter(r=>r.w>=waterGoal()).length,mvMin:rows.reduce((a,r)=>a+r.mv.reduce((b,m)=>b+m.min,0),0),mvK:rows.reduce((a,r)=>a+r.mv.reduce((b,m)=>b+m.k,0),0),
+    wFrom:inW.length?(before||inW[0]).w:null,wTo:inW.length?inW[inW.length-1].w:null};
+}
+function sheetWeek(){
+  const t=L(),u=t.u.w,end=yest(),W=weekStats(end),P=weekStats((()=>{const d=new Date(end+'T12:00');d.setDate(d.getDate()-7);return dkey(d)})());
+  const fd=k=>new Date(k+'T00:00').toLocaleDateString(S.lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short'});
+  const n=esc(S.pet.name||t.sp[S.pet.sp]);
+  const say=W.near>=5?fmt(t.wkSay.great,{n}):W.near>=3?fmt(t.wkSay.good,{n,d:W.near}):W.logged>=4?t.wkSay.steady:t.wkSay.start;
+  const pose=W.near>=3?'-happy':W.logged?'':'-hungry';
+  const top=Math.max(1.3,...W.rows.map(r=>r.kc/r.g));
+  const bars=W.rows.map(r=>{const d=new Date(r.k+'T00:00'),h=r.n?Math.max(4,r.kc/r.g/top*100):0,cls=!r.n?'':r.kc/r.g>1.1?'over':r.kc/r.g>=0.9?'good':'some';
+    return `<div class="wk7b" title="${fd(r.k)}: ${r.kc.toLocaleString()} / ${r.g.toLocaleString()} kcal"><div class="wk7col"><i class="goal" style="bottom:${100/top}%"></i>${r.n?`<i class="fill ${cls}" style="height:${h}%"></i>`:''}</div><small>${t.wdays[d.getDay()]}</small></div>`}).join('');
+  const row=(lbl,val,hint)=>`<div class="wkrow"><span>${lbl}${hint?`<small class="mute">${hint}</small>`:''}</span><b>${val}</b></div>`;
+  const delta=(x,unit)=>Math.abs(x)<0.5?t.wkSame:(x>0?'+':'−')+Math.abs(Math.round(x)).toLocaleString()+(unit||'');
+  const body=!W.logged?`<p style="margin:0">${t.wkEmpty}</p>`:`
+    <div class="wk7c" role="img" aria-label="${esc(t.wkLegend)}">${bars}</div><div class="mute" style="font-size:12px;text-align:center">${t.wkLegend}</div>
+    <div class="card" style="padding:4px 12px">
+      ${row(t.wkLogged,fmt(t.wkLoggedV,{n:W.logged}))}
+      ${row(t.wkNear,fmt(t.wkNearV,{n:W.near}),t.wkNearHint)}
+      ${row(t.wkAvg,fmt(t.wkAvgV,{k:W.avgK.toLocaleString(),g:W.avgG.toLocaleString()}),t.wkAvgHint)}
+      ${S.plan&&S.plan.p?row(t.wkPro,fmt(t.wkProV,{p:Math.round(W.avgP),g:S.plan.p})):''}
+      ${row(t.wkWater,fmt(t.wkWaterV,{n:W.water}))}
+      ${row(t.wkMove,fmt(t.wkMoveV,{m:W.mvMin.toLocaleString(),k:W.mvK.toLocaleString()}))}
+      ${row(t.wkWeight,W.wTo!=null?fmt(t.wkWeightV,{a:f1(W.wFrom),b:f1(W.wTo),u})+(Math.abs(W.wTo-W.wFrom)>=0.05?` (${W.wTo>W.wFrom?'+':'−'}${f1(Math.abs(W.wTo-W.wFrom))})`:''):`<span class="mute" style="font-weight:400">${t.wkNoW}</span>`)}
+    </div>
+    ${P.logged?`<div class="selsum" style="font-size:14px"><b style="font-size:14px">${t.wkPrev}</b><div>${fmt(t.wkPrevK,{d:delta(W.avgK-P.avgK)})} · ${fmt(t.wkPrevL,{d:delta(W.logged-P.logged)})}</div></div>`:''}`;
+  openSheet(`<h3 class="fd">${t.wkT}</h3><div class="mute" style="margin-top:-8px">${fmt(t.wkRange,{a:fd(W.days[0]),b:fd(end)})}</div>
+  <div class="row" style="gap:10px"><div style="width:64px;flex:none">${pimg(S.pet.sp,pose,stage(),t.sp[S.pet.sp])}</div><div class="say bubble sp" style="margin:0">${say}</div></div>
+  ${body}
+  <button class="btn block" id="cl">${t.close}</button>`);
+  $('#cl').onclick=closeSheet;
+}
 function weekStrip(t){
   const out=[];
   for(let i=6;i>=0;i--){
@@ -1624,7 +1665,7 @@ function weekStrip(t){
     const cls=!log.length?'':r>1.15?'over':r>=0.7?'good':'some';
     out.push(`<button class="wday ${i===0?'today':''}" ${i?`data-day="${k}"`:'aria-current="date"'} aria-label="${d.toLocaleDateString(S.lang==='th'?'th-TH':'en-GB',{weekday:'long',day:'numeric',month:'short'})}: ${kc.toLocaleString()} kcal"><small>${t.wdays[d.getDay()]}</small><b>${d.getDate()}</b><i class="dot ${cls}"><span style="width:${Math.min(100,Math.round(r*100))}%"></span></i></button>`);
   }
-  return `<div class="week">${out.join('')}</div>`;
+  return `<div class="week">${out.join('')}</div><button class="lnk" id="wk7" style="min-height:36px;margin-top:-6px">${t.wkBtn}</button>`;
 }
 function sheetDay(k){
   const t=L(),log=S.logs[k]||[];
@@ -2157,7 +2198,7 @@ function pushCard(t){
   if(!pnCan())return isIos()&&!standalone()?`<div class="mute" style="font-size:13px">🔔 ${t.pnIos}</div>`:'';
   const on=pnOn()&&Notification.permission==='granted';
   return `<label class="keep" style="padding-top:0"><input type="checkbox" id="pn" ${on?'checked':''} ${pnBusy?'disabled':''}> <span>🔔 ${t.pnT}<small class="mute" style="display:block">${t.pnHint}</small></span></label>
-  ${on?`<button class="btn ghost sm block" id="pnt">${t.pnTest}</button>`:''}<div class="mute" style="font-size:13px" id="pnm" role="status">${pnMsg}</div>`;
+  ${on?`<label class="keep" style="padding:0 0 0 30px;min-height:36px"><input type="checkbox" id="pnw" ${S.remind.w?'checked':''}> <span>📊 ${t.pnWeek}</span></label><button class="btn ghost sm block" id="pnt">${t.pnTest}</button>`:''}<div class="mute" style="font-size:13px" id="pnm" role="status">${pnMsg}</div>`;
 }
 async function pnSub(){
   const k=await api('GET','push/key');if(k.s!==200)throw new Error('key');
@@ -2199,6 +2240,7 @@ function bindPush(t){
     }catch(e){pnMsg=t.pnErr}
     pnBusy=false;pnRefresh();
   };
+  const w=$('#pnw');if(w)w.onchange=()=>{S.remind.w=w.checked;save()};
   const b=$('#pnt');if(b)b.onclick=async()=>{
     b.disabled=true;let ok=false,r=null;
     try{const sub=await pnSub();r=await api('POST','push/test',{endpoint:sub.endpoint});ok=r.s===200}catch(e){}
@@ -2207,13 +2249,14 @@ function bindPush(t){
 }
 /* a tapped notification opens the add sheet on its meal */
 function openAdd(slot){
-  if(!/^[bld]$/.test(slot)||view!=='home'||!S.onboarded||sheetLocked())return;
+  if(!/^[bldw]$/.test(slot)||view!=='home'||!S.onboarded||sheetLocked())return;
+  if(slot==='w')return sheetWeek();
   sheetAdd();mslot=slot;drawAdd();
 }
 function initNotes(){
   if(!('serviceWorker' in navigator))return;
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.add)openAdd(e.data.add)});
-  const m=/^#add=([bld])$/.exec(location.hash);
+  const m=/^#add=([bldw])$/.exec(location.hash);
   if(m){history.replaceState(null,'',location.pathname+location.search);openAdd(m[1])}
 }
 /* A calendar file with one daily event per meal, each with an alert at its start (local, floating time). */

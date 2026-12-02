@@ -5,3 +5,5 @@ deploy
 *.log
 *.md
 docker-compose.override.yml
+**/node_modules
+test/e2e

@@ -152,6 +152,17 @@ app.listen(0, async () => {
     pushCode = 201;
     for (let i = 0; i < 12; i++) await subTo(mkSub('many' + i), P);
     pushed.length = 0; await app.pushTick(Date.parse('2026-12-04T12:00:00+07:00')); ok(pushed.length === 10, 'at most ten devices');
+    // weekly summary: Monday 2026-12-07 09:00 Bangkok; days logged in the 7 days before
+    const put2 = async (logs, w) => { rev = (await call('PUT', '/api/save', { base: rev, data: { pet: { sp: 'cat', name: 'โมจิ' }, logs, remind: { b: '08:00', l: '12:00', d: '18:30', w }, ts: 1 } }, P)).j.rev; };
+    const wk = { '2026-12-01': [{ m: 'b' }], '2026-12-03': [{ m: 'l' }], '2026-12-06': [{ m: 'd' }], '2026-12-07': [{ m: 'b' }], '2026-11-29': [{ m: 'b' }] };
+    await put2(wk);
+    pushed.length = 0; await app.pushTick(Date.parse('2026-12-06T09:00:00+07:00')); ok(!pushed.some(x => x.payload.slot === 'w'), 'not on a Sunday');
+    pushed.length = 0; await app.pushTick(Date.parse('2026-12-07T09:02:00+07:00'));
+    const wks = pushed.filter(x => x.payload.slot === 'w');
+    ok(wks.length === 10 && wks.some(x => x.payload.body === 'บันทึกไว้ 3 จาก 7 วัน แตะเพื่อดูสรุป'), 'weekly summary on Monday, counting the 7 days before');
+    pushed.length = 0; await app.pushTick(Date.parse('2026-12-07T09:05:00+07:00')); ok(pushed.length === 0, 'weekly once');
+    await put2({}); pushed.length = 0; await app.pushTick(Date.parse('2026-12-14T09:00:00+07:00')); ok(!pushed.some(x => x.payload.slot === 'w'), 'nothing for an empty week');
+    await put2(wk, false); pushed.length = 0; await app.pushTick(Date.parse('2026-12-21T09:00:00+07:00')); ok(!pushed.some(x => x.payload.slot === 'w'), 'weekly can be turned off');
     await call('POST', '/api/logout', {}, P);
     pushed.length = 0; await app.pushTick(Date.parse('2026-12-05T12:00:00+07:00')); ok(pushed.length === 0, 'signing out ends the notifications');
     ok((await call('GET', '/server/push.js')).status === 404, 'push source hidden');

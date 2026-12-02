@@ -159,6 +159,13 @@ function createApp({ dataDir, staticDir, sendPush = push.send, pushSubject = 'ht
   const MEALS = { th: { b: 'มื้อเช้า', l: 'มื้อกลางวัน', d: 'มื้อเย็น' }, en: { b: 'breakfast', l: 'lunch', d: 'dinner' } };
   const WINDOW = 10;                 // minutes after the set time a reminder may still go out (a restart, a slow minute)
   let closing = false, ticking = null;
+  // Mondays at 09:00: how many of the last seven days had food logged (nothing is sent for an empty week).
+  const WEEKLY_AT = 9 * 60;
+  function weekText(lang, pet, n) {
+    return lang === 'en' ? { title: `${pet || 'Imjang'}: your week is ready`, body: `You logged ${n} of the last 7 days. Tap to see your summary.` }
+      : { title: `สรุปสัปดาห์ของ${pet || 'อิ่มจัง'}มาแล้ว`, body: `บันทึกไว้ ${n} จาก 7 วัน แตะเพื่อดูสรุป` };
+  }
+  const daysBack = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
   function reminderText(lang, pet, slot) {
     const m = MEALS[lang][slot];
     return lang === 'en' ? { title: `${pet || 'Imjang'}: time for ${m}`, body: 'Tap to log your meal.' }
@@ -189,6 +196,12 @@ function createApp({ dataDir, staticDir, sendPush = push.send, pushSubject = 'ht
         if (logged.some(x => x && x.m === slot)) continue;
         const pet = String(data.pet && data.pet.name || '').slice(0, 20);
         jobs.push([sub, Object.assign(reminderText(sub.lang, pet, slot), { slot })]);
+      }
+      const late = min - WEEKLY_AT;
+      if (times.w !== false && new Date(day + 'T00:00:00Z').getUTCDay() === 1 && late >= 0 && late < WINDOW && sent.w !== day) {
+        sent.w = day; q.sentSub.run(JSON.stringify(sent), sub.endpoint);
+        let n = 0; for (let i = 1; i <= 7; i++) { const l = data.logs[daysBack(day, i)]; if (Array.isArray(l) && l.length) n++; }
+        if (n) jobs.push([sub, Object.assign(weekText(sub.lang, String(data.pet && data.pet.name || '').slice(0, 20), n), { slot: 'w' })]);
       }
     }
     for (let i = 0; i < jobs.length && !closing; i += 20) await Promise.all(jobs.slice(i, i + 20).map(([s, p]) => deliver(s, p, 1800)));

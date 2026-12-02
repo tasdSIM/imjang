@@ -7,3 +7,5 @@ data/
 deploy/tunnel.env
 deploy/.env
 docker-compose.override.yml
+test/e2e/node_modules/
+test/e2e/out/
